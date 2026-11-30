@@ -417,7 +417,7 @@ ev(1,"16:00",LITTLE.concat(["dani","hadar","liz"]),"פעוטות חוזרים ל
 ev(1,"16:00",without(ALL,LITTLE.concat(["dani","hadar","liz"])),"שוק החורף בסאות׳בנק","Southbank Centre Winter Market","5 דק׳ הליכה מה-Eye • משהו חם לשתות ולנשנש","5 min walk from the Eye • something warm to drink and a snack","southbank","f");
 ev(1,"17:00",without(ALL,LITTLE.concat(["dani","hadar","liz"])),"הליכה באורות החג: לסטר סקוור, ריג׳נט וקרנבי","Christmas lights walk: Leicester Sq, Regent St & Carnaby","חוצים את הנהר בגשר הרגלי Hungerford ← טרפלגר ← לסטר סקוור (LEGO, M&M's) ← ריג׳נט וקרנבי • משם 5 דק׳ למסעדה","Cross the river on the Hungerford footbridge → Trafalgar Sq → Leicester Sq (LEGO, M&M's) → Regent St & Carnaby • then 5 min to the restaurant","leicester","f");
 ev(1,"17:30",without(ALL,LITTLE.concat(["dani","hadar","liz"])),"המלצה: צ׳יינה טאון או שווקי קובנט גארדן","Idea: Chinatown or the Covent Garden markets","שניהם על מסלול ההליכה, בלי הזמנה","Both on the walking route, no booking","chinatown","r");
-ev(1,"19:00",ALL,"ארוחת ערב משפחתית – כל ה-19","Family dinner – all 19 of us","Cicchetti Piccadilly, חדר פרטי עד 24 איש • החדר מאושר ✓ פיקדון שולם • בוחרים מנות באפליקציה עד 2.12 • נפגשים ישר במסעדה","Cicchetti Piccadilly, private room for up to 24 • confirmed ✓ deposit paid • choose your dishes in the app by 2 Dec • meet at the restaurant","cicchetti","p");
+ev(1,"19:00",ALL,"ארוחת ערב משפחתית – כל ה-19","Family dinner – all 19 of us","Cicchetti Piccadilly, חדר פרטי עד 24 איש • החדר מאושר ✓ פיקדון שולם • בחירות המנות של כל ה-19 נשלחו למסעדה ✓ • נפגשים ישר במסעדה","Cicchetti Piccadilly, private room for up to 24 • confirmed ✓ deposit paid • all 19 dish choices sent to the restaurant ✓ • meet at the restaurant","cicchetti","b");
 ev(1,"20:45",ALL,"נר רביעי במלון","4th candle at the hotel","5 דק׳ מהמסעדה • מדליקים יחד ואז מי שרוצה ממשיך","5 min from the restaurant • light together, then whoever wants carries on","hotel");
 ev(1,"21:00",TEENS,"המלצה: החלקה בסומרסט האוס","Idea: skating at Somerset House","סשן 21:00–21:45 • 10 דק׳ במונית • מבוגר מ-£13, ילד מ-£11 • להזמין מראש","21:00–21:45 session • 10 min by taxi • adult from £13, child from £11 • book ahead","somerset","r");
 ev(1,"21:15",["yoni","dani","dan","hadar","alon","liz"],"המלצה למבוגרים: The Harp או Lamb & Flag","Grown-ups' idea: The Harp or Lamb & Flag","פאבים ותיקים בקובנט גארדן, 10 דק׳ הליכה • בלי הזמנה","Classic Covent Garden pubs, 10 min walk • no booking","harp","r");
@@ -492,7 +492,7 @@ ev(5,"07:55",ISR,"המראה LY312","Take-off LY312","נחיתה בנתב״ג 14
 E.sort((a,b) => a.d - b.d || a.t.localeCompare(b.t));
 
 const TODO = [
-  {id:"cicchetti",he:"ארוחה משפחתית – Cicchetti Piccadilly, שני 7.12 19:00 • מאושר ✓ פיקדון שולם • לשלוח בחירות מנות עד 3.12",en:"Family dinner – Cicchetti Piccadilly, Mon 7 Dec 19:00",u:"https://sancarlo.co.uk/private-group-bookings/"},
+  {id:"cicchetti",he:"ארוחה משפחתית – Cicchetti Piccadilly, שני 7.12 19:00 • מאושר ✓ פיקדון שולם • בחירות המנות נשלחו 30.11 ✓",en:"Family dinner – Cicchetti Piccadilly, Mon 7 Dec 19:00",u:"https://sancarlo.co.uk/private-group-bookings/"},
   {id:"luton",he:"להקדים איסוף ללוטון ל-04:15 (מומלץ)",en:"Move the Luton pickup to 04:15 (recommended)",u:"https://www.airport-pickups-london.com/manage-booking.html"},
   {id:"mammamia",he:"Mamma Mia! The Party – 4 כרטיסים Tier A + Platinum",en:"Mamma Mia! The Party – 4 Tier A + Platinum tickets",u:"https://mammamiatheparty.com/london/tickets/"},
   {id:"arsenal",he:"ארסנל – ריאל מדריד: 3 כרטיסים",en:"Arsenal v Real Madrid: 3 tickets",u:"https://www.arsenal.com/tickets"},
@@ -852,7 +852,7 @@ function openCic(){
   $("sheet").innerHTML = `<div class="scrim" id="scrim"><div class="sheet stack" role="dialog" aria-modal="true" aria-label="Cicchetti">
     <button class="tbtn close" id="closeSheet">${T("close")}</button>
     <h2 style="margin:0">🍝 ${he?"Cicchetti – תפריט ובחירת מנות":"Cicchetti – menu & pre-order"}</h2>
-    <div class="small">${he?"שני 7.12, 19:00, חדר פרטי. המסעדה מבקשת את הבחירות של כולם מראש – <b>עד 2.12</b>. כל אחד בוחר תפריט, ובו מנה ראשונה, פסטה או פיצה, ועיקרית. התוספות והקינוחים מוגשים לשולחן.":"Mon 7 Dec, 19:00, private room. The restaurant needs everyone's choices in advance – <b>by 2 Dec</b>. Each person picks a menu, then a starter, a pasta or pizza, and a main; sides and desserts are shared."}</div>
+    <div class="small">${he?"שני 7.12, 19:00, חדר פרטי. ✅ <b>הבחירות של כל ה-19 נשלחו למסעדה ב-30.11</b> – אפשר לראות כאן מה כל אחד הזמין. כל אחד בוחר תפריט, ובו מנה ראשונה, פסטה או פיצה, ועיקרית. התוספות והקינוחים מוגשים לשולחן.":"Mon 7 Dec, 19:00, private room. ✅ <b>All 19 choices were sent to the restaurant on 30 Nov</b> – you can see what everyone ordered here. Each person picks a menu, then a starter, a pasta or pizza, and a main; sides and desserts are shared."}</div>
     <div class="card small" style="border-color:var(--gold)">${he?"כל אחד יכול לבחור תפריט אחר – גם מבוגרים את תפריט הילדים. ייתכן שהמסעדה תבקש תפריט אחד לכל השולחן; שאלנו ונעדכן.":"Everyone can pick a different menu – adults can take the kids' menu too. The restaurant may ask for one menu for the whole table; we've asked and will update."}</div>
     <b class="small">${he?"עיון בתפריטים:":"Browse the menus:"}</b>
     <div class="row" style="gap:6px">${opts.map(k => `<button class="chip" data-cicview="${k}" ${k===view?'aria-pressed="true"':""}>${cicMenuName(k)} • ${priceTxt(k)}</button>`).join("")}</div>
@@ -1077,6 +1077,7 @@ function searchResults(q){
 }
 /* ---- "what changed" banner – shows for 48 hours after each update ---- */
 const CHANGES = [
+  {at:"2026-11-30T07:30:00Z", he:"🍝 Cicchetti: בחירות המנות של כל ה-19 נשלחו למסעדה ✓ – מי שרוצה לשנות, שיעדכן את יוני בהקדם", en:"🍝 Cicchetti: all 19 dish choices were sent to the restaurant ✓ – if you want to change yours, tell Yoni soon"},
   {at:"2026-11-29T07:00:00Z", he:"🛂 חדש: כפתור \"אישורי ETA\" ליד טיסת ההלוך – להציג בדלפק הצ׳ק-אין", en:"🛂 New: an \"ETA approvals\" button on the outbound flight – show it at check-in"},
   {at:"2026-11-28T10:00:00Z", he:"🛍️ נוסף למקומות העניין: פריימארק באוקספורד סטריט, הסניף הקרוב למלון (כ-15 דק׳ הליכה)", en:"🛍️ Added to places: Primark on Oxford Street, the branch nearest the hotel (about 15 min walk)"},
   {at:"2026-11-09T10:00:00Z", he:"🏊 לא לשכוח בגדי ים – יש בריכה במלון! (נוסף לרשימת הציוד)", en:"🏊 Don't forget swimsuits – the hotel has a pool! (added to the packing list)"},
@@ -1160,7 +1161,7 @@ function viewNow(){
   if(n.date < start){
     const days = Math.ceil((Date.UTC(2026,11,6) - Date.now()) / 864e5);
     out.push(`<div class="hero"><div class="lbl">${he?"ספירה לאחור":"Countdown"}</div><div class="big">${days} <span style="font-size:.45em">${T("countdown")}</span></div><div>${he?"ראשון 6.12 – המראה ב-17:00 (LY317) • משפחת אלון נוחתת ב-10:40":"Sun 6 Dec – LY317 takes off 17:00 Israel time • Alon's family lands 10:40"}</div><a class="act" style="justify-self:start" href="#schedule">${he?"ללו״ז המלא ›":"Full schedule ›"}</a></div>`);
-    if(n.date <= "2026-12-02") out.push(`<div class="card row" style="justify-content:space-between;border:2px solid var(--gold)"><span>🍝 ${he?"ארוחה משפחתית בשני – בוחרים מנות עד 2.12":"Monday family dinner – choose your dishes by 2 Dec"}</span><button class="act primary" data-cic="1">${he?"לתפריט ובחירה ›":"Menu & choices ›"}</button></div>`);
+    if(false) out.push(`<div class="card row" style="justify-content:space-between;border:2px solid var(--gold)"><span>🍝 ${he?"ארוחה משפחתית בשני – בוחרים מנות עד 2.12":"Monday family dinner – choose your dishes by 2 Dec"}</span><button class="act primary" data-cic="1">${he?"לתפריט ובחירה ›":"Menu & choices ›"}</button></div>`);
     out.push(`<div class="card row" style="justify-content:space-between"><span>🏊 ${he?"לא לשכוח בגד ים לכל אחד – יש בריכה במלון!":"Don't forget a swimsuit for everyone – the hotel has a pool!"}</span></div>`);
     out.push(icsCard());
     out.push(wxCard(DAYS));
@@ -1427,7 +1428,7 @@ function viewMore(){
   return `<div class="stack">
     ${EDIT?sec("announce",he?"✏️ עדכון מהמארגן":"✏️ Organizer update",`<label class="field"><span>עברית</span><textarea id="annHe" rows="3">${esc(S.announce.he)}</textarea></label><label class="field"><span>English – ${he?"מתורגם אוטומטית מהעברית כששומרים":"translated automatically from Hebrew on save"}</span><textarea id="annEn" rows="3" dir="ltr">${esc(S.announce.en)}</textarea></label><div class="row"><button class="act" id="transBtn">🌐 ${he?"תרגום לאנגלית עכשיו":"Translate to English now"}</button><span class="muted small" id="transMsg"></span></div><label class="field"><span>${he?"קישור לאלבום תמונות":"Photo album link"}</span><input id="albumIn" type="url" dir="ltr" value="${esc(S.album)}"></label><label class="field"><span>${he?"קישור הזמנה לקבוצת הוואטסאפ":"WhatsApp group invite link"}</span><input id="waIn" type="url" dir="ltr" value="${esc(S.waGroup||"")}" placeholder="https://chat.whatsapp.com/..."></label>`,true):""}
     ${typeof expensesHtml === "function" ? sec("expenses","💷 הוצאות הטיול – רק לי",expensesHtml()) : ""}
-    ${sec("cic",he?"🍝 Cicchetti – תפריט בעברית ובחירת מנות":"🍝 Cicchetti – menu & pre-order",`<div class="small">${he?"הארוחה המשפחתית בשני 7.12. בוחרים מנות עד 2.12.":"The family dinner on Mon 7 Dec. Choose dishes by 2 Dec."}</div><button class="act primary" data-cic="1" style="justify-self:start">${he?"פתיחת התפריט ובחירה":"Open menu & choose"}</button>`)}
+    ${sec("cic",he?"🍝 Cicchetti – תפריט בעברית ובחירת מנות":"🍝 Cicchetti – menu & pre-order",`<div class="small">${he?"הארוחה המשפחתית בשני 7.12. הבחירות נשלחו למסעדה ✓":"The family dinner on Mon 7 Dec. Choices sent to the restaurant ✓"}</div><button class="act primary" data-cic="1" style="justify-self:start">${he?"פתיחת התפריט ובחירה":"Open menu & choose"}</button>`)}
     ${sec("ics",he?"📅 הלו״ז שלי ביומן של הטלפון":"📅 My schedule in my phone's calendar",icsCard())}
     ${sec("morning",he?"📋 הודעת בוקר לקבוצה":"📋 Morning message for the group",morningCard())}
     ${sec("ask",he?"❓ שאלה ליוני":"❓ Ask Yoni",`<a class="act primary" style="justify-self:start" href="${ASK_YONI()}" target="_blank" rel="noopener">💬 ${he?"שליחת שאלה ליוני בוואטסאפ":"Send Yoni a question on WhatsApp"}</a>`)}
