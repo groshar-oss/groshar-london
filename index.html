@@ -688,7 +688,7 @@ function kindPill(k){ return k==="b" ? `<span class="pill b">✓ ${LANG==="he"?"
 const DOCS = [
   {m:/^London Eye$/, l:[["כרטיסים","Tickets","https://drive.google.com/file/d/1vStcdQzU0g-4-2dEklxuh7rVwppQKCcM/view"]]},
   {m:/^Madame Tussauds$/, l:[["כרטיסים","Tickets","https://drive.google.com/file/d/1zmD6wWFFLE_c54msCKZWnEDibBcTym6I/view"]]},
-  {m:/^Winter Wonderland$/, l:[["כרטיסים","Tickets","https://drive.google.com/file/d/1F1CSq75uhJ3BD9q1Wzl2cdXQVNpiIopH/view"]]},
+  {m:/^Winter Wonderland$/, l:[["כרטיסים","Tickets","https://drive.google.com/file/d/1DFrO1RfmlOj1sWYNaQPQUo1wIrODBQrb/view"],["אישור הזמנה","Booking confirmation","https://drive.google.com/file/d/1F1CSq75uhJ3BD9q1Wzl2cdXQVNpiIopH/view"]]},
   {m:/LY317/, l:[["כרטיסי טיסה","Boarding passes","https://drive.google.com/drive/folders/1Xs38tchVTtEDrdnz7LhlY3U_yQ8gVHzc"],["אישורי ETA","ETA approvals","https://drive.google.com/drive/folders/1hgyJ_rNABEg0X49k9OpudZmGQMzEt9ev"]]},
   {m:/Land at Heathrow Terminal 4|LY312/, l:[["כרטיסי טיסה","Boarding passes","https://drive.google.com/drive/folders/1Xs38tchVTtEDrdnz7LhlY3U_yQ8gVHzc"]]},
   {m:/^Two vans to the hotel$/, l:[["1005001","1005001","https://drive.google.com/file/d/1TSTIg7rUVkkcg6JYC8_G6oi-6oGWmOV_/view"],["1005005","1005005","https://drive.google.com/file/d/15RIzpJGOqwSQ22IoXE64s8OQlp7lBqSe/view"]]},
@@ -1086,6 +1086,7 @@ function searchResults(q){
 }
 /* ---- "what changed" banner – shows for 48 hours after each update ---- */
 const CHANGES = [
+  {at:"2026-11-30T14:15:00Z", he:"🎡 Winter Wonderland: הכרטיסים עם הברקודים נוספו לכפתור \"כרטיסים\" – מציגים אותם בכניסה מהטלפון", en:"🎡 Winter Wonderland: the barcode tickets are now under the \"Tickets\" button – show them on your phone at the entrance"},
   {at:"2026-11-30T07:30:00Z", he:"🍝 Cicchetti: בחירות המנות של כל ה-19 נשלחו למסעדה ✓ – מי שרוצה לשנות, שיעדכן את יוני בהקדם", en:"🍝 Cicchetti: all 19 dish choices were sent to the restaurant ✓ – if you want to change yours, tell Yoni soon"},
   {at:"2026-11-29T07:00:00Z", he:"🛂 חדש: כפתור \"אישורי ETA\" ליד טיסת ההלוך – להציג בדלפק הצ׳ק-אין", en:"🛂 New: an \"ETA approvals\" button on the outbound flight – show it at check-in"},
   {at:"2026-11-28T10:00:00Z", he:"🛍️ נוסף למקומות העניין: פריימארק באוקספורד סטריט, הסניף הקרוב למלון (כ-15 דק׳ הליכה)", en:"🛍️ Added to places: Primark on Oxford Street, the branch nearest the hotel (about 15 min walk)"},
