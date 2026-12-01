@@ -1081,24 +1081,48 @@ function icsCard(){
     <div class="row" style="gap:8px;flex-wrap:nowrap"><select id="icsMe" style="flex:1;min-width:0;font:inherit;padding:10px;border-radius:12px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line)"><option value="">${he?"מי אני?":"Who am I?"}</option>${owners.map(id => `<option value="${id}" ${id===me?"selected":""}>${nm(id)}</option>`).join("")}</select>
     <button class="act primary" id="icsGo">${he?"הוספה ליומן":"Add to calendar"}</button></div></div>`;
 }
-function morningText(d){
-  const he = LANG === "he", day = DAYS[d];
+/* Pizza Pilgrims – Full Pilgrimage (chosen 1 Dec), read-only */
+const PPM = {price:38, sent:"1.12",
+  sec:[["🫒","בהגעה","On arrival",[["Nocellara olives & taralli","זיתי נוצ׳לרה וטראלי (ביסקוויט מלוח איטלקי)"],["Fonzies","פונזיס – הצ׳יפס האהוב על האיטלקים"]]],
+    ["🧆","מנות פתיחה – אוכל רחוב נפוליטני","To start – Neapolitan street food",[["Cacio e pepe balls","כדורי קאצ׳ו א פפה (גבינה ופלפל שחור)"],["Artichokes fritti","ארטישוק מטוגן"],["Smoked mozzarella bites","ביסים של מוצרלה מעושנת"],["Garlic flatbread sharers","לחם שום לחלוקה"]]],
+    ["🍕","הפיצות – מבחר לשולחן","The main event – pizzas to share",[["Bufala Margherita","מרגריטה עם מוצרלה בופאלה 🌱"],["Double pepperoni & hot honey","פפרוני כפול עם דבש חריף (יש גם חלאל)"],["Mushroom & truffle","פטריות וכמהין"],["Smoky aubergine parmigiana","חציל פרמיג׳אנה מעושן"],["‘All I Want For Christmas Is Ragu’","פיצת החג – רגו בקר, נדוג׳ה, כדורי בשר מנקניק, מוצרלה ופרמזן"],["Unlimited crust dippers","קרום לטבילה – ללא הגבלה"]]],
+    ["🥗","סלטים","Salads",[["Rocket & Parmesan","רוקט ופרמזן"],["Napoli “Greek”","סלט \"יווני\" נפוליטני"],["Cavolo Caesar","קייזר כרוב עלים"],["Italian Bean","סלט שעועית איטלקי"]]],
+    ["🍫","קינוח","For pud",[["Xmas Chocolate Salami","סלמי שוקולד של חג"]]]]};
+function openPizza(){
+  const he = LANG === "he";
+  const secs = PPM.sec.map(([ic,h,en,items]) => `<div class="card stack" style="gap:4px"><b>${ic} ${he?h:en}</b>${items.map(([e,hh]) => `<div class="small">• ${he?`${esc(hh)} <span class="muted small" dir="ltr">${esc(e)}</span>`:esc(e)}</div>`).join("")}</div>`).join("");
+  $("sheet").innerHTML = `<div class="scrim" id="scrim"><div class="sheet stack" role="dialog" aria-modal="true" aria-label="Pizza Pilgrims">
+    <button class="tbtn close" id="closeSheet">${T("close")}</button>
+    <h2 style="margin:0">🍕 ${he?"Pizza Pilgrims – התפריט שלנו":"Pizza Pilgrims – our menu"}</h2>
+    <div class="notice small">${he?`🔒 Full Pilgrimage – נבחר ונשלח למסעדה ב-${PPM.sent}. חמישי 10.12, 18:00, Carnaby. הכול מוגש למרכז השולחן ומתחלקים – אין בחירה אישית. £${PPM.price} לאדם; ילדים מתחת לגיל 7 ופעוטות בחינם; 12.5% שירות. 🎉 לכל אחד קרקר חג עם בדיחה, הפתעה וכובע.`:`🔒 Full Pilgrimage – chosen and sent to the restaurant on ${PPM.sent}. Thu 10 Dec, 18:00, Carnaby. Everything is served family-style to share – no individual choices. £${PPM.price} per person; under-7s and toddlers free; 12.5% service. 🎉 Everyone gets a Christmas cracker with a joke, a treat and a hat.`}</div>
+    ${secs}
+    <div class="muted small">${he?"🌱 יש גרסה טבעונית לחלק מהמנות • שתייה – מזמינים בנפרד במקום • אלרגיות – לספר למלצר.":"🌱 Vegan versions available for some dishes • drinks ordered separately • allergies – tell your server."}</div>
+  </div></div>`;
+  $("closeSheet").onclick = closeSheet; $("scrim").onclick = ev => { if(ev.target.id === "scrim") closeSheet(); };
+}
+/* one bilingual message for the whole group (today / tomorrow / any day) */
+function planText(d){
+  const day = DAYS[d], n = londonNow(), ti = DAYS.findIndex(x => x.date === n.date);
   const evs = E.filter(e => e.d === d && e.k !== "r");
   const w = wxDay(day.date);
-  const wl = w ? (() => { const [ic,h,en] = WXC(w.c); return `${ic} ${he?h:en} ${w.min}°–${w.max}° • ${he?"גשם":"rain"} ${w.p}%`; })() : "";
-  const head = he ? `☀️ בוקר טוב! ${L(day)}${day.n?` • הערב נר ${day.n} 🕎`:""}` : `☀️ Good morning! ${L(day)}${day.n?` • Hanukkah candle ${day.n} tonight 🕎`:""}`;
-  const lines = evs.map(e => `${e.t} ${L(e.ti)} – ${whoText(e.who)}`);
-  return [head, wl, "", he?"📋 התוכנית להיום:":"📋 Today's plan:", ...lines, "", he?"🏨 הלו״ז המלא, מפות וכפתור 🆘 באפליקציה:":"🏨 Full plan, maps and 🆘 in the app:", "https://groshar-oss.github.io/groshar-london/"].filter((x,i,a) => x !== "" || a[i-1] !== "").join("\n");
+  const wl = w ? (() => { const [ic,h,en] = WXC(w.c); return `${ic} ${h} / ${en} ${w.min}°–${w.max}° • גשם / rain ${w.p}%`; })() : "";
+  const save = LANG; const who = {}; ["he","en"].forEach(l => { LANG = l; who[l] = evs.map(e => whoText(e.who)); }); LANG = save;
+  const head = d === ti ? `☀️ בוקר טוב! / Good morning!` : d === ti + 1 ? `🌙 התוכנית למחר / Tomorrow's plan` : `📅 התוכנית / The plan`;
+  const lines = evs.map((e,i) => `${e.t} ${e.ti.he === e.ti.en ? e.ti.he : `${e.ti.he} / ${e.ti.en}`} – ${who.he[i] === "כולם" ? "כולם / everyone" : `${who.he[i]} / ${who.en[i]}`}`);
+  return [head, `${day.he} / ${day.en}${day.n?` • 🕎 נר ${day.n} / candle ${day.n}`:""}`, wl, "", ...lines, "", "🏨 הלו״ז המלא, מפות ו-🆘 באפליקציה / Full plan, maps & 🆘 in the app:", "https://groshar-oss.github.io/groshar-london/"].filter((x,i,a) => x !== "" || a[i-1] !== "").join("\n");
+}
+function morningText(d){
+  return planText(d);
 }
 let MDAY = null;
 function morningCard(){
   const he = LANG === "he", n = londonNow();
-  if(MDAY === null){ const td = DAYS.findIndex(x => x.date === n.date); MDAY = td >= 0 ? td : 1; }
+  if(MDAY === null){ const td = DAYS.findIndex(x => x.date === n.date); MDAY = td >= 0 ? Math.min(td + (n.time >= "17:00" ? 1 : 0), DAYS.length - 1) : (n.date < DAYS[0].date ? 0 : DAYS.length - 1); }
   const txt = morningText(MDAY);
   return `<div class="days" role="group">${DAYS.map((x,i) => `<button class="day" data-mday="${i}" aria-pressed="${i===MDAY}"><b>${he?["א׳","ב׳","ג׳","ד׳","ה׳","ו׳"][i]:["Sun","Mon","Tue","Wed","Thu","Fri"][i]}</b><span>${x.date.slice(8)}.12</span></button>`).join("")}</div>
     <div class="card small" style="white-space:pre-wrap;max-height:260px;overflow:auto">${esc(txt)}</div>
     <div class="row"><a class="act primary" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">💬 ${he?"שליחה לקבוצה בוואטסאפ":"Send to the WhatsApp group"}</a><button class="act" id="mCopy">📋 ${he?"העתקה":"Copy"}</button></div>
-    <div class="muted small">${he?"באנגלית למשפחת אלון – מחליפים שפה למעלה (EN) ושולחים שוב.":"Hebrew version – switch language at the top and send again."}</div>`;
+    <div class="muted small">${he?"ההודעה בעברית ובאנגלית – שולחים פעם אחת לכל הקבוצה. אחרי 17:00 נבחר אוטומטית מחר.":"Hebrew and English in one message – send it once to the whole group. After 5pm, tomorrow is picked automatically."}</div>`;
 }
 let QUERY = "";
 function searchResults(q){
@@ -1112,6 +1136,7 @@ function searchResults(q){
 }
 /* ---- "what changed" banner – shows for 48 hours after each update ---- */
 const CHANGES = [
+  {at:"2026-12-01T10:40:00Z", he:"🍕 חדש: תפריט Pizza Pilgrims בעברית – בכפתור בארוחה של חמישי ובלשונית עוד", en:"🍕 New: the Pizza Pilgrims menu – on Thursday's dinner and under More"},
   {at:"2026-12-01T10:30:00Z", he:"🪪 כרטיסי החירום של הילדים: נוספה הערה שאפשר להתקשר להורים גם בוואטסאפ – מי שכבר הדפיס, כדאי לשמור מחדש", en:"🪪 Kids' emergency cards now say the parents can also be called on WhatsApp – if you already printed one, save it again"},
   {at:"2026-12-01T10:20:00Z", he:"🍕 Pizza Pilgrims בחמישי: בחרנו בתפריט Full Pilgrimage – פתיחים, פיצות, סלטים וקינוח לחלוקה", en:"🍕 Pizza Pilgrims on Thursday: we chose the Full Pilgrimage menu – starters, pizzas, salads and dessert to share"},
   {at:"2026-12-01T10:15:00Z", he:"🎄 Cicchetti: הבחירות מתפריט חג המולד ותפריט הילדים נשלחו למסעדה ✓", en:"🎄 Cicchetti: the Festive and kids' menu choices were sent to the restaurant ✓"},
@@ -1263,7 +1288,7 @@ function viewSchedule(){
   return `<div class="stack">${top}<div id="schBody" class="stack"><div class="days" role="group">${days}</div>
     <div class="muted small" style="text-align:center;margin-top:-6px">${LANG==="he"?"⇆ מחליקים לצדדים כדי לעבור בין הימים":"⇆ Swipe sideways to change day"}</div>
     <div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-end"><div style="min-width:0"><h2>${L(d)}</h2><div class="muted">${LANG==="he"?d.tHe:d.tEn}${d.n?` • ${LANG==="he"?"נר":"candle"} ${d.n}`:""}</div>${wxLine(d.date)?`<div style="margin-top:6px">${wxLine(d.date)}</div>`:""}</div>${d.n?`<div style="width:120px;flex:none">${menorah(d.n)}</div>`:""}</div>
-    <div class="row" style="justify-content:space-between">${mode}</div>${body}</div></div>`;
+    <div class="row" style="justify-content:space-between">${mode}<a class="act" href="https://wa.me/?text=${encodeURIComponent(planText(DAY))}" target="_blank" rel="noopener">💬 ${LANG==="he"?"שליחת היום לקבוצה":"Send this day to the group"}</a></div>${body}</div></div>`;
 }
 
 /* map */
@@ -1385,12 +1410,13 @@ function openEvent(i){
     ${p?`<div class="card stack" style="gap:6px"><b>📍 ${esc(L(p))}</b>${(he?p.tHe:p.tEn)?`<div class="muted small">${esc(he?p.tHe:p.tEn)}</div>`:""}${placeActions(e.pl,false)}</div>`:""}
     ${docBtns(e)}
     ${buyBtns(e) ? `<div class="actions">${buyBtns(e)}</div>` : ""}
-    ${e.pl === "cicchetti" ? `<button class="act primary" data-cic="1" style="justify-self:start">🍝 ${he?"התפריט וההזמנה שלנו":"Menu & our order"}</button>` : ""}
+    ${e.pl === "cicchetti" ? `<button class="act primary" data-cic="1" style="justify-self:start">🍝 ${he?"התפריט וההזמנה שלנו":"Menu & our order"}</button>` : ""}${/Pizza Pilgrims/.test(e.ti.en) && e.k !== "r" ? `<button class="act primary" data-pizza="1" style="justify-self:start">🍕 ${he?"התפריט שלנו בעברית":"Our menu"}</button>` : ""}
     ${rainBox(e) ? (rainy(DAYS[e.d].date) ? rainBox(e) : `<details class="sec"><summary>☔ ${he?"תכנית לגשם":"Rain plan"}</summary><div class="in">${rainBox(e)}</div></details>`) : ""}
     ${eventDetail(e,false).replace(/<div class="row" style="justify-content:space-between;gap:6px"><b class="mono"[\s\S]*?<\/div>\s*<b>[\s\S]*?<\/b>/, "")}
   </div></div>`;
   $("closeSheet").onclick = closeSheet; $("scrim").onclick = ev => { if(ev.target.id === "scrim") closeSheet(); };
   document.querySelectorAll("#sheet [data-cic]").forEach(b => b.onclick = openCic);
+  document.querySelectorAll("#sheet [data-pizza]").forEach(b => b.onclick = openPizza);
   document.querySelectorAll("#sheet [data-place]").forEach(b => b.onclick = () => openPlace(b.dataset.place));
 }
 function openPlace(id){
@@ -1470,8 +1496,9 @@ function viewMore(){
     ${EDIT?sec("announce",he?"✏️ עדכון מהמארגן":"✏️ Organizer update",`<label class="field"><span>עברית</span><textarea id="annHe" rows="3">${esc(S.announce.he)}</textarea></label><label class="field"><span>English – ${he?"מתורגם אוטומטית מהעברית כששומרים":"translated automatically from Hebrew on save"}</span><textarea id="annEn" rows="3" dir="ltr">${esc(S.announce.en)}</textarea></label><div class="row"><button class="act" id="transBtn">🌐 ${he?"תרגום לאנגלית עכשיו":"Translate to English now"}</button><span class="muted small" id="transMsg"></span></div><label class="field"><span>${he?"קישור לאלבום תמונות":"Photo album link"}</span><input id="albumIn" type="url" dir="ltr" value="${esc(S.album)}"></label><label class="field"><span>${he?"קישור הזמנה לקבוצת הוואטסאפ":"WhatsApp group invite link"}</span><input id="waIn" type="url" dir="ltr" value="${esc(S.waGroup||"")}" placeholder="https://chat.whatsapp.com/..."></label>`,true):""}
     ${typeof expensesHtml === "function" ? sec("expenses","💷 הוצאות הטיול – רק לי",expensesHtml()) : ""}
     ${sec("cic",he?"🍝 Cicchetti – ההזמנה שלנו":"🍝 Cicchetti – our order",`<div class="small">${he?"הארוחה המשפחתית בשני 7.12. תפריט חג המולד – הבחירות נשלחו ✓":"The family dinner on Mon 7 Dec. Festive menu – choices sent ✓"}</div><button class="act primary" data-cic="1" style="justify-self:start">${he?"מה כל אחד הזמין":"Who ordered what"}</button>`)}
+    ${sec("pizza",he?"🍕 Pizza Pilgrims – התפריט שלנו":"🍕 Pizza Pilgrims – our menu",`<div class="small">${he?"הארוחה המשפחתית בחמישי 10.12, 18:00 • Full Pilgrimage – מוגש לחלוקה":"The family dinner on Thu 10 Dec, 18:00 • Full Pilgrimage – served to share"}</div><button class="act primary" data-pizza="1" style="justify-self:start">${he?"מה בתפריט":"What's on the menu"}</button>`)}
     ${sec("ics",he?"📅 הלו״ז שלי ביומן של הטלפון":"📅 My schedule in my phone's calendar",icsCard())}
-    ${sec("morning",he?"📋 הודעת בוקר לקבוצה":"📋 Morning message for the group",morningCard())}
+    ${sec("morning",he?"📋 הודעה לקבוצה – התוכנית של היום / מחר":"📋 Group message – today's / tomorrow's plan",morningCard())}
     ${sec("ask",he?"❓ שאלה ליוני":"❓ Ask Yoni",`<a class="act primary" style="justify-self:start" href="${ASK_YONI()}" target="_blank" rel="noopener">💬 ${he?"שליחת שאלה ליוני בוואטסאפ":"Send Yoni a question on WhatsApp"}</a>`)}
     ${sec("emergency",he?"🚨 חירום":"🚨 Emergency",`<button class="sosbig" data-sos="1" style="margin-bottom:10px">🆘 ${he?"קריאת מצוקה לקבוצת המשפחה":"Emergency alert to the family group"}</button>
       <div class="actions"><a class="act primary" style="background:var(--bus);border-color:var(--bus)" href="https://wa.me/447511223617" target="_blank" rel="noopener">💬 ${he?"שגרירות – חירום 24/7":"Embassy – 24/7 emergency"}</a><a class="act primary" href="https://wa.me/447538989360" target="_blank" rel="noopener">💬 ${he?"חברת ההסעות":"Transfer company"}</a><a class="act" href="https://wa.me/447498316363" target="_blank" rel="noopener">💬 ${he?"שגרירות – קונסולרי":"Embassy – consular"}</a></div>
@@ -1522,6 +1549,7 @@ function wire(v){
   v.querySelectorAll("[data-day]").forEach(b => b.onclick = () => { DAY = +b.dataset.day; renderView(); });
   v.querySelectorAll("[data-sos]").forEach(b => b.onclick = openSOS);
   v.querySelectorAll("[data-cic]").forEach(b => b.onclick = openCic);
+  v.querySelectorAll("[data-pizza]").forEach(b => b.onclick = openPizza);
   v.querySelectorAll("[data-goday]").forEach(b => b.onclick = () => { DAY = +b.dataset.goday; if(SCHMODE === "attr"){ SCHMODE = "list"; store.set("gl_schmode","list"); } location.hash = "schedule"; });
   v.querySelectorAll("[data-kday]").forEach(b => b.onclick = () => { KDAY = +b.dataset.kday; renderView(); });
   v.querySelectorAll("[data-kid]").forEach(b => b.onclick = () => { KID = b.dataset.kid; store.set("gl_kid", KID); renderView(); window.scrollTo(0,0); });
