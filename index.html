@@ -835,7 +835,33 @@ function cicKidsHtml(){
   return `<div class="card stack" style="gap:8px"><b>🧒 ${he?"תפריט ילדים (Menù per Bambini) – משלמים לפי מנה":"Kids' menu (Menù per Bambini) – priced per dish"}</b>
     ${course(he?"ראשונות":"Starters",K.a)}${course(he?"עיקריות (אפשר צ׳יפס במקום תפוחי אדמה)":"Mains (fries instead of potatoes on request)",K.s)}${course(he?"קינוחים":"Desserts",K.d)}</div>`;
 }
+/* final pre-order sent to the restaurant on 1 Dec – the menu screen is read-only from now on */
+const CIC_FINAL = {sent:"1.12",
+  adults:[["david","Burrata","Mafaldine con Ragù di Manzo","Agnello"],["sandra","Gamberoni Fritti","Ravioli Tartufo & Pecorino","Halibut"],["yoni","Carpaccio di Manzo","Spaghettini Frutti di Mare","Lemon Sole"],["dani","Burrata","Mafaldine con Ragù di Manzo","Beef Cheek & Spinach"],["dan","Tuscan Pâté","Ravioli Tartufo & Pecorino","Agnello"],["hadar","Gamberoni Fritti","Ravioli Tartufo & Pecorino","Lemon Sole"],["alon","Calamari Fritti","Ravioli Tartufo & Pecorino","Agnello"],["liz","Calamari Fritti","Spaghettini Frutti di Mare","Beef Cheek & Spinach"],["tatiana","Carpaccio di Manzo","Mafaldine con Ragù di Manzo","Agnello"],["davidj","Gamberoni Fritti","Ravioli Tartufo & Pecorino","Lemon Sole"],["rose","Burrata","Spaghettini Frutti di Mare","Lemon Sole"],["eitan","Melanzane Parmigiana","Ravioli Tartufo & Pecorino","Tacchino con Ripieno di Castagne"]],
+  kidsA:[["Arancini",3],["Garlic Bread with cheese",2],["Vegetable Sticks",1],["Mozzarella Fritters",1]],
+  kidsS:[["Pizza (build your own)",2],["Grilled Salmon",1],["Spaghetti Bolognese",1],["Mini Milanese (chicken)",1],["Spaghetti – tomato sauce",1],["Lasagne",1]]};
+function cicHe(en){ const M = CIC.menus.xmas; for(const c of ["a","p","s"]){ const x = M[c].find(y => y[0] === en); if(x) return x[1]; } for(const c of ["a","s","d"]){ const x = CIC.kids[c].find(y => y[0] === en); if(x) return x[2]; } return en; }
+function openCicLocked(){
+  const he = LANG === "he", F = CIC_FINAL, dish = en => he ? `${esc(cicHe(en))} <span class="muted small" dir="ltr">${esc(en)}</span>` : esc(en);
+  const st = cicState(); let view = ["xmas","kids"].includes(st.view) ? st.view : "xmas";
+  const adults = F.adults.map(([id,a,p,s]) => `<div class="card stack" style="gap:4px"><b>${nm(id)}</b><div class="small">🥗 ${dish(a)}</div><div class="small">🍝 ${dish(p)}</div><div class="small">🍽️ ${dish(s)}</div></div>`).join("");
+  const kl = arr => arr.map(([en,n]) => `<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${dish(en)}</span><b class="mono">×${n}</b></div>`).join("");
+  $("sheet").innerHTML = `<div class="scrim" id="scrim"><div class="sheet stack" role="dialog" aria-modal="true" aria-label="Cicchetti">
+    <button class="tbtn close" id="closeSheet">${T("close")}</button>
+    <h2 style="margin:0">🍝 ${he?"Cicchetti – ההזמנה שלנו":"Cicchetti – our order"}</h2>
+    <div class="notice small">${he?`🔒 ההזמנה נשלחה למסעדה ב-${F.sent} ואי אפשר לשנות אותה כאן. שני 7.12, 19:00, חדר פרטי • מבוגרים ונוער – תפריט חג המולד (£59.95, קינוח כלול – בוחרים בערב) • ילדים – תפריט ילדים. צריך שינוי? לכתוב ליוני.`:`🔒 The order was sent to the restaurant on ${F.sent} and can't be changed here. Mon 7 Dec, 19:00, private room • adults & teens – Festive menu (£59.95, dessert included – chosen on the night) • kids – kids' menu. Need a change? Message Yoni.`}</div>
+    <h3 style="margin:4px 0 0">${he?"מה כל אחד הזמין":"Who ordered what"}</h3>
+    ${adults}
+    <div class="card stack" style="gap:6px"><b>${he?"ילדים – 7 (מנות לשולחן)":"Kids – 7 (shared at the table)"}</b><div class="small muted">${he?"ראשונות":"Starters"}</div>${kl(F.kidsA)}<div class="small muted">${he?"עיקריות":"Mains"}</div>${kl(F.kidsS)}</div>
+    <b class="small">${he?"התפריטים:":"The menus:"}</b>
+    <div class="row" style="gap:6px">${["xmas","kids"].map(k => `<button class="chip" data-cicview="${k}" ${k===view?'aria-pressed="true"':""}>${cicMenuName(k)}</button>`).join("")}</div>
+    ${view === "kids" ? cicKidsHtml() : cicMenuHtml("xmas")}
+  </div></div>`;
+  $("closeSheet").onclick = closeSheet; $("scrim").onclick = ev => { if(ev.target.id === "scrim") closeSheet(); };
+  document.querySelectorAll("[data-cicview]").forEach(b => b.onclick = () => { const s = cicState(); s.view = b.dataset.cicview; store.set("gl_cic", s); openCicLocked(); });
+}
 function openCic(){
+  if(typeof CIC_FINAL !== "undefined" && CIC_FINAL) return openCicLocked();
   const he = LANG === "he", st = cicState(), opts = cicOptions();
   let view = st.view && (opts.includes(st.view)) ? st.view : (opts[0]);
   let fk = st.fam || (WHO.startsWith("f:") ? WHO.slice(2) : (WHO.startsWith("p:") ? P[WHO.slice(2)].f : "y"));
@@ -1358,7 +1384,7 @@ function openEvent(i){
     ${p?`<div class="card stack" style="gap:6px"><b>📍 ${esc(L(p))}</b>${(he?p.tHe:p.tEn)?`<div class="muted small">${esc(he?p.tHe:p.tEn)}</div>`:""}${placeActions(e.pl,false)}</div>`:""}
     ${docBtns(e)}
     ${buyBtns(e) ? `<div class="actions">${buyBtns(e)}</div>` : ""}
-    ${e.pl === "cicchetti" ? `<button class="act primary" data-cic="1" style="justify-self:start">🍝 ${he?"תפריט בעברית ובחירת מנות":"Menu & pre-order"}</button>` : ""}
+    ${e.pl === "cicchetti" ? `<button class="act primary" data-cic="1" style="justify-self:start">🍝 ${he?"התפריט וההזמנה שלנו":"Menu & our order"}</button>` : ""}
     ${rainBox(e) ? (rainy(DAYS[e.d].date) ? rainBox(e) : `<details class="sec"><summary>☔ ${he?"תכנית לגשם":"Rain plan"}</summary><div class="in">${rainBox(e)}</div></details>`) : ""}
     ${eventDetail(e,false).replace(/<div class="row" style="justify-content:space-between;gap:6px"><b class="mono"[\s\S]*?<\/div>\s*<b>[\s\S]*?<\/b>/, "")}
   </div></div>`;
@@ -1442,7 +1468,7 @@ function viewMore(){
   return `<div class="stack">
     ${EDIT?sec("announce",he?"✏️ עדכון מהמארגן":"✏️ Organizer update",`<label class="field"><span>עברית</span><textarea id="annHe" rows="3">${esc(S.announce.he)}</textarea></label><label class="field"><span>English – ${he?"מתורגם אוטומטית מהעברית כששומרים":"translated automatically from Hebrew on save"}</span><textarea id="annEn" rows="3" dir="ltr">${esc(S.announce.en)}</textarea></label><div class="row"><button class="act" id="transBtn">🌐 ${he?"תרגום לאנגלית עכשיו":"Translate to English now"}</button><span class="muted small" id="transMsg"></span></div><label class="field"><span>${he?"קישור לאלבום תמונות":"Photo album link"}</span><input id="albumIn" type="url" dir="ltr" value="${esc(S.album)}"></label><label class="field"><span>${he?"קישור הזמנה לקבוצת הוואטסאפ":"WhatsApp group invite link"}</span><input id="waIn" type="url" dir="ltr" value="${esc(S.waGroup||"")}" placeholder="https://chat.whatsapp.com/..."></label>`,true):""}
     ${typeof expensesHtml === "function" ? sec("expenses","💷 הוצאות הטיול – רק לי",expensesHtml()) : ""}
-    ${sec("cic",he?"🍝 Cicchetti – תפריט בעברית ובחירת מנות":"🍝 Cicchetti – menu & pre-order",`<div class="small">${he?"הארוחה המשפחתית בשני 7.12. תפריט חג המולד – הבחירות נשלחו ✓":"The family dinner on Mon 7 Dec. Festive menu – choices sent ✓"}</div><button class="act primary" data-cic="1" style="justify-self:start">${he?"פתיחת התפריט ובחירה":"Open menu & choose"}</button>`)}
+    ${sec("cic",he?"🍝 Cicchetti – ההזמנה שלנו":"🍝 Cicchetti – our order",`<div class="small">${he?"הארוחה המשפחתית בשני 7.12. תפריט חג המולד – הבחירות נשלחו ✓":"The family dinner on Mon 7 Dec. Festive menu – choices sent ✓"}</div><button class="act primary" data-cic="1" style="justify-self:start">${he?"מה כל אחד הזמין":"Who ordered what"}</button>`)}
     ${sec("ics",he?"📅 הלו״ז שלי ביומן של הטלפון":"📅 My schedule in my phone's calendar",icsCard())}
     ${sec("morning",he?"📋 הודעת בוקר לקבוצה":"📋 Morning message for the group",morningCard())}
     ${sec("ask",he?"❓ שאלה ליוני":"❓ Ask Yoni",`<a class="act primary" style="justify-self:start" href="${ASK_YONI()}" target="_blank" rel="noopener">💬 ${he?"שליחת שאלה ליוני בוואטסאפ":"Send Yoni a question on WhatsApp"}</a>`)}
