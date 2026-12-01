@@ -1112,6 +1112,7 @@ function searchResults(q){
 }
 /* ---- "what changed" banner – shows for 48 hours after each update ---- */
 const CHANGES = [
+  {at:"2026-12-01T10:30:00Z", he:"🪪 כרטיסי החירום של הילדים: נוספה הערה שאפשר להתקשר להורים גם בוואטסאפ – מי שכבר הדפיס, כדאי לשמור מחדש", en:"🪪 Kids' emergency cards now say the parents can also be called on WhatsApp – if you already printed one, save it again"},
   {at:"2026-12-01T10:20:00Z", he:"🍕 Pizza Pilgrims בחמישי: בחרנו בתפריט Full Pilgrimage – פתיחים, פיצות, סלטים וקינוח לחלוקה", en:"🍕 Pizza Pilgrims on Thursday: we chose the Full Pilgrimage menu – starters, pizzas, salads and dessert to share"},
   {at:"2026-12-01T10:15:00Z", he:"🎄 Cicchetti: הבחירות מתפריט חג המולד ותפריט הילדים נשלחו למסעדה ✓", en:"🎄 Cicchetti: the Festive and kids' menu choices were sent to the restaurant ✓"},
   {at:"2026-11-30T17:05:00Z", he:"🎄 Cicchetti: המסעדה מחייבת תפריט אחד למבוגרים ולנוער – בחרנו בתפריט חג המולד. מי שבחר מתפריט אחר: לבחור מחדש באפליקציה עד 2.12 (הילדים נשארים בתפריט ילדים)", en:"🎄 Cicchetti: the restaurant needs one menu for adults and teens – we chose the Festive menu. If you picked another menu, choose again in the app by 2 Dec (kids stay on the kids' menu)"},
@@ -1464,7 +1465,7 @@ function viewMore(){
   const nights = [[6,3],[7,4],[8,5],[9,6],[10,7]];
   const phonesEdit = Object.keys(S.phones).map(k => `<label class="field"><span>${nm(k)}</span><input type="tel" data-phone="${k}" value="${esc(S.phones[k])}" dir="ltr"></label>`).join("");
   const parentsOf = {imri:["yoni","dani"],dor:["dan","hadar"],niv:["dan","hadar"],raz:["dan","hadar"],ziv:["alon","liz"]};
-  const kidCards = Object.keys(parentsOf).map(k => `<div class="card stack" style="direction:ltr;text-align:left"><b style="font-size:1.1em">My name is ${P[k].en} (${P[k].he})</b><div>I'm staying at <b>The Dilly hotel, 21 Piccadilly, London W1J 0BH</b></div><div>Please call my parents:<br>${parentsOf[k].map(p => `${P[p].en}: <span class="mono">${esc(S.phones[p]||"___")}</span>`).join("<br>")}</div><button class="act" data-card="${k}">${he?"שמירה כתמונה להדפסה":"Save as image to print"}</button></div>`).join("");
+  const kidCards = Object.keys(parentsOf).map(k => `<div class="card stack" style="direction:ltr;text-align:left"><b style="font-size:1.1em">My name is ${P[k].en} (${P[k].he})</b><div>I'm staying at <b>The Dilly hotel, 21 Piccadilly, London W1J 0BH</b></div><div>Please call my parents:<br>${parentsOf[k].map(p => `${P[p].en}: <span class="mono">${esc(S.phones[p]||"___")}</span>`).join("<br>")}</div><div class="small">📱 <b>You can also call them on WhatsApp</b> (WhatsApp call or message works too)</div><button class="act" data-card="${k}">${he?"שמירה כתמונה להדפסה":"Save as image to print"}</button></div>`).join("");
   return `<div class="stack">
     ${EDIT?sec("announce",he?"✏️ עדכון מהמארגן":"✏️ Organizer update",`<label class="field"><span>עברית</span><textarea id="annHe" rows="3">${esc(S.announce.he)}</textarea></label><label class="field"><span>English – ${he?"מתורגם אוטומטית מהעברית כששומרים":"translated automatically from Hebrew on save"}</span><textarea id="annEn" rows="3" dir="ltr">${esc(S.announce.en)}</textarea></label><div class="row"><button class="act" id="transBtn">🌐 ${he?"תרגום לאנגלית עכשיו":"Translate to English now"}</button><span class="muted small" id="transMsg"></span></div><label class="field"><span>${he?"קישור לאלבום תמונות":"Photo album link"}</span><input id="albumIn" type="url" dir="ltr" value="${esc(S.album)}"></label><label class="field"><span>${he?"קישור הזמנה לקבוצת הוואטסאפ":"WhatsApp group invite link"}</span><input id="waIn" type="url" dir="ltr" value="${esc(S.waGroup||"")}" placeholder="https://chat.whatsapp.com/..."></label>`,true):""}
     ${typeof expensesHtml === "function" ? sec("expenses","💷 הוצאות הטיול – רק לי",expensesHtml()) : ""}
@@ -1609,7 +1610,8 @@ async function saveCard(kid, btn){
   x.font = "36px Arial"; x.fillText("I'm staying at The Dilly hotel,", 40, 290); x.fillText("21 Piccadilly, London W1J 0BH", 40, 340);
   x.font = "bold 38px Arial"; x.fillText("Please call my parents:", 40, 420); x.font = "38px Arial";
   parentsOf[kid].forEach((p,i) => x.fillText(P[p].en + ":  " + (S.phones[p] || "_______________"), 40, 480 + i*55));
-  x.font = "26px Arial"; x.fillStyle = "#555"; x.fillText("Emergency: 999", 40, 620);
+  x.font = "bold 30px Arial"; x.fillStyle = "#128C7E"; x.fillText("You can also call them on WhatsApp", 40, 585);
+  x.font = "26px Arial"; x.fillStyle = "#555"; x.fillText("Emergency: 999", 40, 628);
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
   try{
     const dl = window.claude ? await window.claude.use("downloads") : null;
