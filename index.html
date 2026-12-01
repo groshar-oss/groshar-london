@@ -1465,7 +1465,7 @@ function viewMore(){
   const nights = [[6,3],[7,4],[8,5],[9,6],[10,7]];
   const phonesEdit = Object.keys(S.phones).map(k => `<label class="field"><span>${nm(k)}</span><input type="tel" data-phone="${k}" value="${esc(S.phones[k])}" dir="ltr"></label>`).join("");
   const parentsOf = {imri:["yoni","dani"],dor:["dan","hadar"],niv:["dan","hadar"],raz:["dan","hadar"],ziv:["alon","liz"]};
-  const kidCards = Object.keys(parentsOf).map(k => `<div class="card stack" style="direction:ltr;text-align:left"><b style="font-size:1.1em">My name is ${P[k].en} (${P[k].he})</b><div>I'm staying at <b>The Dilly hotel, 21 Piccadilly, London W1J 0BH</b></div><div>Please call my parents:<br>${parentsOf[k].map(p => `${P[p].en}: <span class="mono">${esc(S.phones[p]||"___")}</span>`).join("<br>")}</div><div class="small">📱 <b>You can also call them on WhatsApp</b> (WhatsApp call or message works too)</div><button class="act" data-card="${k}">${he?"שמירה כתמונה להדפסה":"Save as image to print"}</button></div>`).join("");
+  const kidCards = Object.keys(parentsOf).map(k => `<div class="card stack" style="direction:ltr;text-align:left"><b style="font-size:1.1em">My name is ${P[k].en} (${P[k].he})</b><div>I'm staying at <b>The Dilly hotel, 21 Piccadilly, London W1J 0BH</b></div><div>Please call my parents:<br>${parentsOf[k].map(p => `${P[p].en}: <span class="mono">${esc(S.phones[p]||"___")}</span>`).join("<br>")}</div><div class="small">📱 <b>You can also call them on WhatsApp</b> (WhatsApp call or message works too)</div><div class="actions"><button class="act primary" data-card="${k}" data-fmt="pdf">🖨️ ${he?"PDF להדפסה (A6 – חצי A5)":"PDF to print (A6 – half A5)"}</button><button class="act" data-card="${k}" data-fmt="png">🖼️ ${he?"שמירה כתמונה":"Save as image"}</button></div><div class="muted small">${he?"בהדפסה לבחור \"גודל אמיתי / 100%\" ולא \"התאמה לדף\".":"When printing, choose \"Actual size / 100%\", not \"Fit to page\"."}</div></div>`).join("");
   return `<div class="stack">
     ${EDIT?sec("announce",he?"✏️ עדכון מהמארגן":"✏️ Organizer update",`<label class="field"><span>עברית</span><textarea id="annHe" rows="3">${esc(S.announce.he)}</textarea></label><label class="field"><span>English – ${he?"מתורגם אוטומטית מהעברית כששומרים":"translated automatically from Hebrew on save"}</span><textarea id="annEn" rows="3" dir="ltr">${esc(S.announce.en)}</textarea></label><div class="row"><button class="act" id="transBtn">🌐 ${he?"תרגום לאנגלית עכשיו":"Translate to English now"}</button><span class="muted small" id="transMsg"></span></div><label class="field"><span>${he?"קישור לאלבום תמונות":"Photo album link"}</span><input id="albumIn" type="url" dir="ltr" value="${esc(S.album)}"></label><label class="field"><span>${he?"קישור הזמנה לקבוצת הוואטסאפ":"WhatsApp group invite link"}</span><input id="waIn" type="url" dir="ltr" value="${esc(S.waGroup||"")}" placeholder="https://chat.whatsapp.com/..."></label>`,true):""}
     ${typeof expensesHtml === "function" ? sec("expenses","💷 הוצאות הטיול – רק לי",expensesHtml()) : ""}
@@ -1541,7 +1541,7 @@ function wire(v){
   v.querySelectorAll("[data-todo]").forEach(c => c.onchange = () => { DRAFT.done[c.dataset.todo] = c.checked; c.closest(".check").classList.toggle("done",c.checked); });
   v.querySelectorAll("[data-buddy]").forEach(s => s.onchange = () => { DRAFT.buddies[s.dataset.buddy] = s.value; });
   v.querySelectorAll("[data-phone]").forEach(i => i.oninput = () => { DRAFT.phones[i.dataset.phone] = i.value.trim(); });
-  v.querySelectorAll("[data-card]").forEach(b => b.onclick = () => saveCard(b.dataset.card, b));
+  v.querySelectorAll("[data-card]").forEach(b => b.onclick = () => saveCard(b.dataset.card, b, b.dataset.fmt));
   const ah = $("annHe"), ae = $("annEn"), al = $("albumIn");
   if(ah) ah.oninput = () => { DRAFT.announce.he = ah.value; };
   if(ae) ae.oninput = () => { DRAFT.announce.en = ae.value; EN_TOUCHED = true; };
@@ -1601,25 +1601,52 @@ async function save(){
 }
 
 /* kid card -> PNG */
-async function saveCard(kid, btn){
+async function saveCard(kid, btn, fmt){
+  /* A6 landscape (half of A5): 148 x 105 mm, drawn at 300 dpi */
   const S = STATE, parentsOf = {imri:["yoni","dani"],dor:["dan","hadar"],niv:["dan","hadar"],raz:["dan","hadar"],ziv:["alon","liz"]};
-  const c = document.createElement("canvas"); c.width = 1050; c.height = 650; const x = c.getContext("2d");
-  x.fillStyle = "#fff"; x.fillRect(0,0,1050,650); x.strokeStyle = "#0F1B3D"; x.lineWidth = 10; x.strokeRect(5,5,1040,640);
-  x.fillStyle = "#0F1B3D"; x.fillRect(5,5,1040,120); x.fillStyle = "#D4A933"; x.font = "bold 54px Arial"; x.fillText("IF I'M LOST, PLEASE HELP", 40, 88);
-  x.fillStyle = "#000"; x.font = "bold 64px Arial"; x.fillText("My name is " + P[kid].en, 40, 215);
-  x.font = "36px Arial"; x.fillText("I'm staying at The Dilly hotel,", 40, 290); x.fillText("21 Piccadilly, London W1J 0BH", 40, 340);
-  x.font = "bold 38px Arial"; x.fillText("Please call my parents:", 40, 420); x.font = "38px Arial";
-  parentsOf[kid].forEach((p,i) => x.fillText(P[p].en + ":  " + (S.phones[p] || "_______________"), 40, 480 + i*55));
-  x.font = "bold 30px Arial"; x.fillStyle = "#128C7E"; x.fillText("You can also call them on WhatsApp", 40, 585);
-  x.font = "26px Arial"; x.fillStyle = "#555"; x.fillText("Emergency: 999", 40, 628);
-  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  const W = 1748, H = 1240, k = W/1050;
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0,0,W,H); x.scale(k,k);
+  x.strokeStyle = "#0F1B3D"; x.lineWidth = 10; x.strokeRect(5,5,1040,735);
+  x.fillStyle = "#0F1B3D"; x.fillRect(5,5,1040,125); x.fillStyle = "#D4A933"; x.font = "bold 56px Arial"; x.fillText("IF I'M LOST, PLEASE HELP", 40, 90);
+  x.fillStyle = "#000"; x.font = "bold 66px Arial"; x.fillText("My name is " + P[kid].en, 40, 228);
+  x.font = "38px Arial"; x.fillText("I'm staying at The Dilly hotel,", 40, 308); x.fillText("21 Piccadilly, London W1J 0BH", 40, 358);
+  x.font = "bold 40px Arial"; x.fillText("Please call my parents:", 40, 448); x.font = "40px Arial";
+  parentsOf[kid].forEach((p,i) => x.fillText(P[p].en + ":  " + (S.phones[p] || "_______________"), 40, 510 + i*58));
+  x.font = "bold 32px Arial"; x.fillStyle = "#128C7E"; x.fillText("You can also call them on WhatsApp", 40, 640);
+  x.font = "28px Arial"; x.fillStyle = "#555"; x.fillText("Emergency: 999", 40, 705);
+  const name = "emergency-card-" + P[kid].en.toLowerCase();
+  let blob, fname;
+  if(fmt === "pdf"){
+    const jpg = Uint8Array.from(atob(c.toDataURL("image/jpeg", 0.92).split(",")[1]), ch => ch.charCodeAt(0));
+    const pw = 419.53, ph = 297.64, enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const add = d => { const b = typeof d === "string" ? enc.encode(d) : d; parts.push(b); len += b.length; };
+    const obj = (n, s) => { offs[n] = len; add(`${n} 0 obj\n${s}\nendobj\n`); };
+    add("%PDF-1.4\n");
+    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+    obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>`);
+    offs[4] = len; add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); add(jpg); add("\nendstream\nendobj\n");
+    const cs = `q ${pw} 0 0 ${ph} 0 0 cm /Im1 Do Q`;
+    obj(5, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+    const xref = len; add(`xref\n0 6\n0000000000 65535 f \n${[1,2,3,4,5].map(n => String(offs[n]).padStart(10,"0") + " 00000 n \n").join("")}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    blob = new Blob(parts, {type:"application/pdf"}); fname = name + "-A6.pdf";
+  } else {
+    /* PNG with a 300 dpi tag so it prints at A6 size */
+    const png = new Uint8Array(await (await new Promise(r => c.toBlob(r, "image/png"))).arrayBuffer());
+    const T = []; for(let n = 0; n < 256; n++){ let v = n; for(let j = 0; j < 8; j++) v = v & 1 ? 0xEDB88320 ^ (v >>> 1) : v >>> 1; T[n] = v >>> 0; }
+    const crc = b => { let v = 0xFFFFFFFF; for(const y of b) v = T[(v ^ y) & 255] ^ (v >>> 8); return (v ^ 0xFFFFFFFF) >>> 0; };
+    const ph = new Uint8Array(21), dv = new DataView(ph.buffer); dv.setUint32(0, 9);
+    ph.set([112,72,89,115], 4); dv.setUint32(8, 11811); dv.setUint32(12, 11811); ph[16] = 1; dv.setUint32(17, crc(ph.subarray(4, 17)));
+    const out = new Uint8Array(png.length + 21); out.set(png.subarray(0, 33)); out.set(ph, 33); out.set(png.subarray(33), 54);
+    blob = new Blob([out], {type:"image/png"}); fname = name + "-A6.png";
+  }
   try{
     const dl = window.claude ? await window.claude.use("downloads") : null;
-    if(!dl){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "emergency-card-" + P[kid].en.toLowerCase() + ".png"; document.body.appendChild(a); a.click(); a.remove(); btn.textContent = LANG==="he" ? "נשמר ✓" : "Saved ✓"; return; }
-    await dl.save({filename: "emergency-card-" + P[kid].en.toLowerCase() + ".png", data: blob});
-  }catch(e){
-    if(e && e.message === "none"){ btn.textContent = LANG==="he" ? "אפשר לצלם את הכרטיס מסך" : "Take a screenshot of the card instead"; }
-  }
+    if(dl){ await dl.save({filename: fname, data: blob}); return; }
+  }catch(e){}
+  try{ const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+  catch(e){ btn.textContent = LANG==="he" ? "אפשר לצלם את הכרטיס מסך" : "Take a screenshot of the card instead"; }
 }
 
 
