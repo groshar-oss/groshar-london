@@ -487,7 +487,7 @@ ev(4,"14:30",["david","dani","dan","hadar","imri","raz","dor","niv"],"האקוו
 ev(4,"16:30",["alon","liz","tatiana","davidj","rose","eitan","ziv","sandra"],"המלצה: Selfridges ומרילבון","Idea: Selfridges & Marylebone","אחרי טוסו, 15 דק׳ הליכה • חלונות החג וקומת חג המולד","After Tussauds, 15 min walk • Christmas windows and Christmas shop","selfridges","r");
 ev(4,"16:00",["david","dani","dan","hadar","imri","raz","dor","niv"],"המלצה: שוק החורף בסאות׳בנק","Idea: Southbank Winter Market","ממש ליד האקווריום, לפני שחוזרים למלון","Right next to the aquarium, before heading back","southbank","r");
 ev(4,"17:45",["amber","itamar","yoni"],"המלצה: גג One New Change וגשר המילניום","Idea: One New Change rooftop & Millennium Bridge","באותו בניין של F1 • 10 דק׳ על הגג עם נוף לסנט פול ואז לארוחה","Same building as F1 • 10 min on the roof facing St Paul's, then dinner","onenew","r");
-ev(4,"18:00",ALL,"ארוחת ערב משפחתית אחרונה – Pizza Pilgrims","Last family dinner – Pizza Pilgrims","Pizza Pilgrims Carnaby, ב-Kingly Court • שולחן ל-19 מאושר ✓ (NKBZ9N6NYXB) • 3 כיסאות תינוק • ילדים מתחת לגיל 7 ופעוטות בחינם • שירות 12.5% • כולם במלון עד 19:30","Pizza Pilgrims Carnaby in Kingly Court • table for 19 confirmed ✓ (NKBZ9N6NYXB) • 3 high chairs • under-7s and toddlers free • 12.5% service • everyone back at the hotel by 19:30","kingly","b");
+ev(4,"18:00",ALL,"ארוחת ערב משפחתית אחרונה – Pizza Pilgrims","Last family dinner – Pizza Pilgrims","Pizza Pilgrims Carnaby, ב-Kingly Court • שולחן ל-19 מאושר ✓ (NKBZ9N6NYXB) • תפריט Full Pilgrimage לחלוקה: פתיחים, 5 פיצות, סלטים וקינוח • 3 כיסאות תינוק • ילדים מתחת לגיל 7 ופעוטות בחינם • שירות 12.5% • כולם במלון עד 19:30","Pizza Pilgrims Carnaby in Kingly Court • table for 19 confirmed ✓ (NKBZ9N6NYXB) • Full Pilgrimage sharing menu: starters, 5 pizzas, salads & dessert • 3 high chairs • under-7s and toddlers free • 12.5% service • everyone back at the hotel by 19:30","kingly","b");
 ev(4,"21:00",["yoni","dani","dan","hadar","alon","liz"],"המלצה: משקה אחרון בבר של המלון","Idea: a last drink at the hotel bar","קצר – ההשכמה ב-03:15/04:30 • בלי לצאת מהמלון","Keep it short – wake-up at 03:15/04:30 • no need to leave the hotel","hotel","r");
 ev(4,"19:30",ALL,"נר שביעי, אריזה ושינה","7th candle, packing, bed","מזוודות סגורות עד 20:00 • ארוחות בוקר ארוזות","Bags closed by 20:00 • packed breakfasts","hotel");
 // Day 5
@@ -505,7 +505,7 @@ const TODO = [
   {id:"luton",he:"להקדים איסוף ללוטון ל-04:15 (מומלץ)",en:"Move the Luton pickup to 04:15 (recommended)",u:"https://www.airport-pickups-london.com/manage-booking.html"},
   {id:"mammamia",he:"Mamma Mia! The Party – 4 כרטיסים Tier A + Platinum",en:"Mamma Mia! The Party – 4 Tier A + Platinum tickets",u:"https://mammamiatheparty.com/london/tickets/"},
   {id:"arsenal",he:"ארסנל – ריאל מדריד: 3 כרטיסים",en:"Arsenal v Real Madrid: 3 tickets",u:"https://www.arsenal.com/tickets"},
-  {id:"lastdinner",he:"Pizza Pilgrims Carnaby – חמישי 18:00, 19 איש • מאושר ✓ כרטיס אשראי הוזן (NKBZ9N6NYXB) • לשלוח בחירת תפריט עד 3.12",en:"Pizza Pilgrims Carnaby – Thu 18:00, 19 people • confirmed ✓ (NKBZ9N6NYXB)",u:"https://www.pizzapilgrims.co.uk/pizzerias/carnaby/"},
+  {id:"lastdinner",he:"Pizza Pilgrims Carnaby – חמישי 18:00, 19 איש • מאושר ✓ כרטיס אשראי הוזן (NKBZ9N6NYXB) • תפריט Full Pilgrimage נשלח 1.12 ✓",en:"Pizza Pilgrims Carnaby – Thu 18:00, 19 people • confirmed ✓ (NKBZ9N6NYXB)",u:"https://www.pizzapilgrims.co.uk/pizzerias/carnaby/"},
   {id:"tussauds",he:"מאדאם טוסו – חמישי 14:30: סבתא סנדרה וכל משפחת אלון • 8 כרטיסים נקנו ✓",en:"Madame Tussauds – Thu 14:30: Grandma Sandra and all of Alon's family • 8 tickets bought ✓",u:"https://www.madametussauds.com/london/"},
   {id:"eta",he:"ETA – אישור כניסה לכל 19 המשתתפים",en:"UK ETA for all 19 travellers",u:"https://www.gov.uk/guidance/apply-for-an-electronic-travel-authorisation-eta"},
   {id:"wwinfant",he:"Winter Wonderland – לבדוק כרטיסי תינוק לאימרי, זיו ורז",en:"Winter Wonderland – check infant tickets for Imri, Ziv and Raz",u:"https://hydeparkwinterwonderland.com"},
@@ -1086,6 +1086,7 @@ function searchResults(q){
 }
 /* ---- "what changed" banner – shows for 48 hours after each update ---- */
 const CHANGES = [
+  {at:"2026-12-01T10:20:00Z", he:"🍕 Pizza Pilgrims בחמישי: בחרנו בתפריט Full Pilgrimage – פתיחים, פיצות, סלטים וקינוח לחלוקה", en:"🍕 Pizza Pilgrims on Thursday: we chose the Full Pilgrimage menu – starters, pizzas, salads and dessert to share"},
   {at:"2026-12-01T10:15:00Z", he:"🎄 Cicchetti: הבחירות מתפריט חג המולד ותפריט הילדים נשלחו למסעדה ✓", en:"🎄 Cicchetti: the Festive and kids' menu choices were sent to the restaurant ✓"},
   {at:"2026-11-30T17:05:00Z", he:"🎄 Cicchetti: המסעדה מחייבת תפריט אחד למבוגרים ולנוער – בחרנו בתפריט חג המולד. מי שבחר מתפריט אחר: לבחור מחדש באפליקציה עד 2.12 (הילדים נשארים בתפריט ילדים)", en:"🎄 Cicchetti: the restaurant needs one menu for adults and teens – we chose the Festive menu. If you picked another menu, choose again in the app by 2 Dec (kids stay on the kids' menu)"},
   {at:"2026-11-30T16:50:00Z", he:"🍕 Pizza Pilgrims בחמישי 18:00 – השולחן ל-19 מאושר ✓", en:"🍕 Pizza Pilgrims on Thursday 18:00 – table for 19 confirmed ✓"},
